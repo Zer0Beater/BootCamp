@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cards</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      padding: 40px 16px;
+      background: radial-gradient(circle at top, #2b2f3a, #111318);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    /* ===== Card frame ===== */
+    .card {
+      width: 300px;
+      height: 420px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #1a1a1a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    /* ===== Selected state ===== */
+    .card.selected {
+      transform: translateY(-10px) scale(1.04);
+      box-shadow:
+        0 0 0 3px #ffd76a,
+        0 0 25px 6px rgba(255, 200, 80, 0.55),
+        0 18px 40px rgba(0, 0, 0, 0.7);
+      animation: selected-glow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes selected-glow {
+
+      0%,
+      100% {
+        box-shadow:
+          0 0 0 3px #ffd76a,
+          0 0 20px 4px rgba(255, 200, 80, 0.45),
+          0 18px 40px rgba(0, 0, 0, 0.7);
+      }
+
+      50% {
+        box-shadow:
+          0 0 0 3px #ffe9a8,
+          0 0 34px 10px rgba(255, 200, 80, 0.75),
+          0 18px 40px rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    .card__inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--card-bg);
+    }
+
+    /* ===== Header: name + cost ===== */
+    .card__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-plate);
+    }
+
+    .card__name {
+      font-size: 17px;
+      font-weight: bold;
+      color: #1b1b1b;
+    }
+
+    .card__cost {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mana {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: bold;
+      font-family: Arial, sans-serif;
+      color: #1b1b1b;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .mana--neutral {
+      background: #cfc8c0;
+    }
+
+    .mana--fire {
+      background: #f08a5d;
+    }
+
+    .mana--water {
+      background: #6ab7e6;
+    }
+
+    /* ===== Art ===== */
+    .card__art {
+      height: 190px;
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .card__art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ===== Type line ===== */
+    .card__type {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-plate);
+      font-size: 14px;
+      font-weight: bold;
+      color: #1b1b1b;
+    }
+
+    .card__rarity {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe58a, #c08a1e);
+      border: 1px solid #5a3d00;
+    }
+
+    /* ===== Text box ===== */
+    .card__text {
+      flex: 1;
+      padding: 8px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      background: #f3ead8;
+      font-size: 13px;
+      font-style: italic;
+      line-height: 1.4;
+      color: #3a3226;
+    }
+
+    /* ===== Footer: stats ===== */
+    .card__footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card__set {
+      font-size: 10px;
+      font-family: Arial, sans-serif;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .card__stats {
+      padding: 3px 12px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-plate);
+      font-size: 18px;
+      font-weight: bold;
+      color: #1b1b1b;
+    }
+
+    /* ===== Color themes ===== */
+    .card--fire {
+      --card-bg: linear-gradient(160deg, #b8452a, #6e1f12);
+      --card-plate: linear-gradient(90deg, #f6d7b8, #e9b98f);
+      --card-border: #4a1a0c;
+    }
+
+    .card--water {
+      --card-bg: linear-gradient(160deg, #2c6fa8, #123a5e);
+      --card-plate: linear-gradient(90deg, #d4e9f7, #a9cfea);
+      --card-border: #0c2a44;
+    }
+
+    /* ===== Draw button ===== */
+    .draw-btn {
+      position: relative;
+      padding: 14px 44px;
+      border: 2px solid #5a3d00;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe9a8 0%, #f2c14e 45%, #c08a1e 100%);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+        0 6px 0 #6b4a0a,
+        0 10px 25px rgba(255, 200, 80, 0.35);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #3a2400;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s ease;
+    }
+
+    .draw-btn:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+        0 6px 0 #6b4a0a,
+        0 10px 35px rgba(255, 200, 80, 0.6);
+    }
+
+    .draw-btn:active {
+      transform: translateY(5px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+        0 1px 0 #6b4a0a,
+        0 4px 12px rgba(255, 200, 80, 0.35);
+    }
+
+    .draw-btn:focus-visible {
+      outline: 3px solid #ffe9a8;
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <template id="card-template">
+    <div class="card card--fire">
+      <div class="card__inner">
+        <div class="card__header">
+          <h2 class="card__name">Creature name</h2>
+          <div class="card__cost">
+            <span class="mana mana--neutral">9</span>
+            <span class="mana mana--fire">🔥</span>
+            <span class="mana mana--water">💧</span>
+          </div>
+        </div>
+
+        <div class="card__art">
+          <img src="https://cards.scryfall.io/art_crop/front/4/0/4069e510-f3f3-4668-9f13-3546fa9bc7c3.jpg?1783908139"
+            alt="Creature name">
+        </div>
+
+        <div class="card__type">
+          <span class="card__types">Creaature Types</span>
+          <span class="card__rarity"></span>
+        </div>
+
+        <div class="card__text">
+          Lore text
+        </div>
+
+        <div class="card__footer">
+          <span class="card__set">
+            <span class="card__set-name">Release Code</span> •
+            <span class="card__set-number">Card number</span>
+          </span>
+          <span class="card__stats">
+            <span class="card__attack">Attack</span> /
+            <span class="card__health">Health</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <button class="draw-btn" type="button">Start game</button>
+
+  <div class="cards"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js"></script>
+  <script>
+    const cards = [
+      {
+        name: 'Hellmaw Tyrant',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/4/0/4069e510-f3f3-4668-9f13-3546fa9bc7c3.jpg?1783908139',
+        cost: { neutral: 0, fire: 5, water: 0 },
+        biom: 'fire',
+        type: 'Demon',
+        loreText: '“Every bargain he offers is fair. You simply never read the last page.”',
+        stats: { attack: 8, health: 7 },
+        releaseCode: 'ASH',
+        id: 666
+      },
+      {
+        name: 'Cinderlord of the Pit',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/7/8/785da9a3-09af-45aa-bc04-4ab69cfb2ba4.jpg?1783940701',
+        cost: { neutral: 1, fire: 4, water: 0 },
+        biom: 'fire',
+        type: 'Demon',
+        loreText: '“The village burned for three days. On the fourth, it began to whisper his name.”',
+        stats: { attack: 6, health: 5 },
+        releaseCode: 'ASH',
+        id: 113
+      },
+      {
+        name: 'Herald of Dawn',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/2/7/2709c1bc-c5bd-42b8-9157-cb6e798d99be.jpg?1783921119',
+        cost: { neutral: 2, fire: 1, water: 1 },
+        biom: 'fire',
+        type: 'Angel',
+        loreText: '“She arrives before the sunrise, so the sun never has to see what she has seen.”',
+        stats: { attack: 3, health: 4 },
+        releaseCode: 'SKY',
+        id: 7
+      },
+      {
+        name: 'Wings of Renewal',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/0/f/0f882ac2-3cbc-4548-8c83-d2a7443991df.jpg?1783938222',
+        cost: { neutral: 3, fire: 0, water: 2 },
+        biom: 'water',
+        type: 'Angel',
+        loreText: '“Where her feathers fall, wounds close and wells fill again.”',
+        stats: { attack: 4, health: 5 },
+        releaseCode: 'SKY',
+        id: 248
+      },
+      {
+        name: 'Windrider Scout',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/4/a/4ac7b904-7658-4248-a75c-b3a862bde196.jpg?1783938206',
+        cost: { neutral: 1, fire: 0, water: 2 },
+        biom: 'water',
+        type: 'Merfolk',
+        loreText: '“The tide tells her everything. She just has to be quiet enough to listen.”',
+        stats: { attack: 2, health: 3 },
+        releaseCode: 'TDE',
+        id: 341
+      },
+      {
+        name: 'Reefsong Diver',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/0/7/075b419a-fd44-4a9a-8c40-474562b7e11a.jpg?1783904404',
+        cost: { neutral: 0, fire: 0, water: 2 },
+        biom: 'water',
+        type: 'Merfolk',
+        loreText: '“Sailors say her song is beautiful. Sailors who heard it twice say nothing at all.”',
+        stats: { attack: 1, health: 2 },
+        releaseCode: 'TDE',
+        id: 52
+      },
+      {
+        name: 'Warborn Captain',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/4/e/4ee179ab-a15b-4bd6-b7f8-1e1abeeb31b7.jpg?1783915070',
+        cost: { neutral: 2, fire: 2, water: 0 },
+        biom: 'fire',
+        type: 'Human',
+        loreText: '“Retreat is a word she learned only so she could forbid it.”',
+        stats: { attack: 4, health: 3 },
+        releaseCode: 'IRN',
+        id: 415
+      },
+      {
+        name: 'Moorland Trapper',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/5/a/5a1309ea-4411-4116-841f-5aef8611400c.jpg?1783925658',
+        cost: { neutral: 2, fire: 0, water: 1 },
+        biom: 'water',
+        type: 'Human',
+        loreText: '“Every snare is a question. Every catch is an answer.”',
+        stats: { attack: 2, health: 2 },
+        releaseCode: 'IRN',
+        id: 88
+      },
+      {
+        name: 'Ember Servant',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/f/3/f3af0acc-258e-4979-bab7-7792006ec7bc.jpg?1783941806',
+        cost: { neutral: 1, fire: 2, water: 0 },
+        biom: 'fire',
+        type: 'Elemental',
+        loreText: '“It serves the forge willingly. It simply has no idea what “stop” means.”',
+        stats: { attack: 3, health: 1 },
+        releaseCode: 'ASH',
+        id: 199
+      },
+      {
+        name: 'Swarming Hive',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/5/4/54e4017b-51b1-47b0-90a6-47d680bac963.jpg?1783942318',
+        cost: { neutral: 4, fire: 1, water: 1 },
+        biom: 'fire',
+        type: 'Elemental',
+        loreText: '“A thousand tiny wings, one single hunger.”',
+        stats: { attack: 5, health: 6 },
+        releaseCode: 'WLD',
+        id: 777
+      },
+      {
+        name: 'Runehorn Hellkite',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/f/5/f5fd8668-900c-48d1-aac3-8355cfc0bb74.jpg?1783937087',
+        cost: { neutral: 3, fire: 4, water: 0 },
+        biom: 'fire',
+        type: 'Dragon',
+        loreText: '“The runes on its horns are older than any kingdom that tried to read them.”',
+        stats: { attack: 7, health: 6 },
+        releaseCode: 'ASH',
+        id: 901
+      },
+      {
+        name: 'Scrap Cannoneer',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/6/7/674bd59d-9d6d-434d-974f-3aa1cbd770b5.jpg?1783942373',
+        cost: { neutral: 1, fire: 1, water: 0 },
+        biom: 'fire',
+        type: 'Goblin',
+        loreText: '“Aim? Aiming is for people who plan to survive the recoil.”',
+        stats: { attack: 2, health: 1 },
+        releaseCode: 'IRN',
+        id: 34
+      },
+      {
+        name: 'Warden of Cycles',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/8/3/83ea9b2c-5723-4eff-88ac-6669975939e3.jpg?1783909089',
+        cost: { neutral: 0, fire: 0, water: 4 },
+        biom: 'water',
+        type: 'Elf',
+        loreText: '“Death is not the end of the forest. It is the forest taking a breath.”',
+        stats: { attack: 3, health: 5 },
+        releaseCode: 'WLD',
+        id: 502
+      },
+      {
+        name: 'Crimson Gourmand',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/d/6/d66a9f1b-31c8-4557-888b-a927922d37af.jpg?1783935303',
+        cost: { neutral: 2, fire: 1, water: 1 },
+        biom: 'fire',
+        type: 'Vampire',
+        loreText: '“He has refined tastes. Unfortunately, so did his last three guests.”',
+        stats: { attack: 3, health: 3 },
+        releaseCode: 'NGT',
+        id: 313
+      },
+      {
+        name: 'Dune Skirmisher',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/6/c/6c2e835c-0f39-4fd1-a839-125bee0c9dbc.jpg?1783936413',
+        cost: { neutral: 1, fire: 0, water: 1 },
+        biom: 'water',
+        type: 'Zombie',
+        loreText: '“Buried with his spear, he saw no reason to stop using it.”',
+        stats: { attack: 2, health: 1 },
+        releaseCode: 'NGT',
+        id: 140
+      },
+      {
+        name: 'Feathered Phantom',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/d/7/d7317f1f-dff3-4d38-98be-2b4907bdd523.jpg?1783931334',
+        cost: { neutral: 2, fire: 0, water: 1 },
+        biom: 'water',
+        type: 'Spirit',
+        loreText: '“The farmer swore it was only a chicken. The farmer was very wrong.”',
+        stats: { attack: 1, health: 4 },
+        releaseCode: 'NGT',
+        id: 404
+      },
+      {
+        name: 'Oathbound Giant',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/5/1/5128a5be-ffa6-4998-8488-872d80b24cb2.jpg?1783909097',
+        cost: { neutral: 3, fire: 2, water: 2 },
+        biom: 'fire',
+        type: 'Giant',
+        loreText: '“He swore to guard the valley. He forgot to ask how long.”',
+        stats: { attack: 6, health: 7 },
+        releaseCode: 'WLD',
+        id: 620
+      },
+      {
+        name: 'Glyph Keeper',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/a/2/a2663738-1688-4306-be6d-6a1f94a2319c.jpg?1783936521',
+        cost: { neutral: 3, fire: 0, water: 3 },
+        biom: 'water',
+        type: 'Sphinx',
+        loreText: '“Answer the riddle and pass. Ask one back, and she might even smile.”',
+        stats: { attack: 5, health: 5 },
+        releaseCode: 'TDE',
+        id: 555
+      },
+      {
+        name: 'Abyssal Kraken',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/5/6/569d1014-e04a-4f8d-a2b2-699b5be08d5d.jpg?1783944025',
+        cost: { neutral: 5, fire: 0, water: 2 },
+        biom: 'water',
+        type: 'Kraken',
+        loreText: '“Maps mark its waters with a single word: “No.””',
+        stats: { attack: 7, health: 8 },
+        releaseCode: 'TDE',
+        id: 999
+      },
+      {
+        name: 'Bloodhorn Warlord',
+        imgSrc: 'https://cards.scryfall.io/art_crop/front/d/a/da42df13-eded-48e2-ad1a-ff74d718ce3c.jpg?1783942144',
+        cost: { neutral: 1, fire: 3, water: 0 },
+        biom: 'fire',
+        type: 'Minotaur',
+        loreText: '“He grows stronger with every battle — and he has never once lost count.”',
+        stats: { attack: 5, health: 4 },
+        releaseCode: 'IRN',
+        id: 271
+      }
+    ]
+
+    const drawBtn = document.querySelector('.draw-btn');
+    const cardsContainer = document.querySelector('.cards');
+    const cardTemplate = document.querySelector('#card-template');
+
+    function createManaElement(type, text) {
+      const span = document.createElement('span');
+      span.className = `mana mana--` + type;
+      span.textContent = text;
+      return span;
+    }
+
+    function createCardElement(cardData) {
+      const fragment = cardTemplate.content.cloneNode(true);
+      const cardEl = fragment.querySelector('.card');
+      cardEl.classList.remove('card--fire', 'card--water');
+      cardEl.classList.add(`card--` + cardData.biom);
+      cardEl.querySelector('.card__name').textContent = cardData.name;
+      cardEl.querySelector('.card__types').textContent = cardData.type;
+      cardEl.querySelector('.card__text').textContent = cardData.loreText;
+      cardEl.querySelector('.card__set-name').textContent = cardData.releaseCode;
+      cardEl.querySelector('.card__set-number').textContent = cardData.id;
+      cardEl.querySelector('.card__attack').textContent = cardData.stats.attack;
+      cardEl.querySelector('.card__health').textContent = cardData.stats.health;
+      const img = cardEl.querySelector('.card__art img');
+      img.src = cardData.imgSrc;
+      img.alt = cardData.name;
+      const costContainer = cardEl.querySelector('.card__cost');
+      costContainer.innerHTML = '';
+      if (cardData.cost.neutral > 0) {
+        costContainer.append(createManaElement('neutral', cardData.cost.neutral));
+      } else {
+        if (cardData.cost.fire > 0) {
+          for (let i = 0; i < cardData.cost.fire; i++) {
+            costContainer.append(createManaElement('fire', '🔥'));
+          }
+        } else {
+          for (let i = 0; i < cardData.cost.water; i++) {
+            costContainer.append(createManaElement('water', '💧'));
+          }
+        }
+      }
+
+      return cardEl;
+    }
+    drawBtn.addEventListener('click', () => {
+      const randomCards = _.sampleSize(cards, 4);
+      cardsContainer.innerHTML = '';
+      const cardElements = randomCards.map(createCardElement);
+      cardsContainer.append(...cardElements);
+      drawBtn.textContent = 'Redraw';
+    });
+
+  </script>
+</body>
+
+</html>
