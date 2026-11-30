@@ -348,22 +348,20 @@
     cardFire.onclick = function () {
       if (selected == 1) {
         swapSelected(cardWater, cardFire)
-        outputCardInfo(cardFire)
       } else {
         cardFire.classList.add('selected');
-        outputCardInfo(cardFire)
         selected = 1
       }
+      outputCardInfo(cardFire)
     }
     cardWater.onclick = function () {
       if (selected == 1) {
         swapSelected(cardFire, cardWater)
-        outputCardInfo(cardWater)
       } else {
         cardWater.classList.add('selected');
-        outputCardInfo(cardWater)
         selected = 1
       }
+      outputCardInfo(cardWater)
     }
     function swapSelected (before, after) {
       before.classList.remove('selected')
