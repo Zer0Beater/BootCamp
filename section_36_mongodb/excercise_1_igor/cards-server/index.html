@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cards</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      padding: 40px 16px;
+      background: radial-gradient(circle at top, #2b2f3a, #111318);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    /* ===== Card frame ===== */
+    .card {
+      width: 300px;
+      height: 420px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #1a1a1a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    /* ===== Selected state ===== */
+    .card.selected {
+      transform: translateY(-10px) scale(1.04);
+      box-shadow:
+        0 0 0 3px #ffd76a,
+        0 0 25px 6px rgba(255, 200, 80, 0.55),
+        0 18px 40px rgba(0, 0, 0, 0.7);
+      animation: selected-glow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes selected-glow {
+
+      0%,
+      100% {
+        box-shadow:
+          0 0 0 3px #ffd76a,
+          0 0 20px 4px rgba(255, 200, 80, 0.45),
+          0 18px 40px rgba(0, 0, 0, 0.7);
+      }
+
+      50% {
+        box-shadow:
+          0 0 0 3px #ffe9a8,
+          0 0 34px 10px rgba(255, 200, 80, 0.75),
+          0 18px 40px rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    .card__inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--card-bg);
+    }
+
+    /* ===== Header: name + cost ===== */
+    .card__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-plate);
+    }
+
+    .card__name {
+      font-size: 17px;
+      font-weight: bold;
+      color: #1b1b1b;
+    }
+
+    .card__cost {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mana {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: bold;
+      font-family: Arial, sans-serif;
+      color: #1b1b1b;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .mana--neutral {
+      background: #cfc8c0;
+    }
+
+    .mana--fire {
+      background: #f08a5d;
+    }
+
+    .mana--water {
+      background: #6ab7e6;
+    }
+
+    /* ===== Art ===== */
+    .card__art {
+      height: 190px;
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .card__art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ===== Type line ===== */
+    .card__type {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-plate);
+      font-size: 14px;
+      font-weight: bold;
+      color: #1b1b1b;
+    }
+
+    .card__rarity {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe58a, #c08a1e);
+      border: 1px solid #5a3d00;
+    }
+
+    /* ===== Text box ===== */
+    .card__text {
+      flex: 1;
+      padding: 8px 10px;
+      border: 2px solid var(--card-border);
+      border-radius: 4px;
+      background: #f3ead8;
+      font-size: 13px;
+      font-style: italic;
+      line-height: 1.4;
+      color: #3a3226;
+    }
+
+    /* ===== Footer: stats ===== */
+    .card__footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card__set {
+      font-size: 10px;
+      font-family: Arial, sans-serif;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .card__stats {
+      padding: 3px 12px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      background: var(--card-plate);
+      font-size: 18px;
+      font-weight: bold;
+      color: #1b1b1b;
+    }
+
+    /* ===== Color themes ===== */
+    .card--fire {
+      --card-bg: linear-gradient(160deg, #b8452a, #6e1f12);
+      --card-plate: linear-gradient(90deg, #f6d7b8, #e9b98f);
+      --card-border: #4a1a0c;
+    }
+
+    .card--water {
+      --card-bg: linear-gradient(160deg, #2c6fa8, #123a5e);
+      --card-plate: linear-gradient(90deg, #d4e9f7, #a9cfea);
+      --card-border: #0c2a44;
+    }
+
+    /* ===== Draw button ===== */
+    .draw-btn {
+      position: relative;
+      padding: 14px 44px;
+      border: 2px solid #5a3d00;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe9a8 0%, #f2c14e 45%, #c08a1e 100%);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+        0 6px 0 #6b4a0a,
+        0 10px 25px rgba(255, 200, 80, 0.35);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #3a2400;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s ease;
+    }
+
+    .draw-btn:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+        0 6px 0 #6b4a0a,
+        0 10px 35px rgba(255, 200, 80, 0.6);
+    }
+
+    .draw-btn:active {
+      transform: translateY(5px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+        0 1px 0 #6b4a0a,
+        0 4px 12px rgba(255, 200, 80, 0.35);
+    }
+
+    .draw-btn:focus-visible {
+      outline: 3px solid #ffe9a8;
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4.18.1/lodash.min.js"></script>
+  <script>
+    class Card {
+  constructor(data) {
+    this.id = data.id;
+    this.name = data.name;
+    this.imgSrc = data.imgSrc;
+    this.cost = data.cost;
+    this.biom = data.biom;
+    this.type = data.type;
+    this.loreText = data.loreText;
+    this.stats = data.stats;
+    this.releaseCode = data.releaseCode;
+  }
+
+  toHTML() {
+    let manaHTML = '';
+
+    if (this.cost.neutral > 0) {
+      manaHTML += `<span class="mana mana--neutral">${this.cost.neutral}</span>`;
+    }
+    manaHTML += '<span class="mana mana--fire">🔥</span>'.repeat(this.cost.fire);
+    manaHTML += '<span class="mana mana--water">💧</span>'.repeat(this.cost.water);
+
+    return `
+      <div class="card card--${this.biom}">
+        <div class="card__inner">
+          <div class="card__header">
+            <h2 class="card__name">${this.name}</h2>
+            <div class="card__cost">
+              ${manaHTML}
+            </div>
+          </div>
+
+          <div class="card__art">
+            <img src="${this.imgSrc}" alt="${this.name}">
+          </div>
+
+          <div class="card__type">
+            <span class="card__types">${this.type}</span>
+            <span class="card__rarity"></span>
+          </div>
+
+          <div class="card__text">
+            ${this.loreText}
+          </div>
+
+          <div class="card__footer">
+            <span class="card__set">
+              <span class="card__set-name">${this.releaseCode}</span> •
+              <span class="card__set-number">${this.id}</span>
+            </span>
+            <span class="card__stats">
+              <span class="card__attack">${this.stats.attack}</span> /
+              <span class="card__health">${this.stats.health}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+class ApiClient {
+  async getCards() {
+    const response = await fetch('/api/cards');
+    if (!response.ok) {
+      throw new Error(`Помилка завантаження карток: ${response.status}`);
+    }
+    const text = await response.text();
+    return JSON.parse(text);
+  }
+
+  async getCardById(id) {
+    const response = await fetch(`/api/cards/${id}`);
+    if (!response.ok) {
+      throw new Error(`Помилка завантаження картки #${id}: ${response.status}`);
+    }
+    const text = await response.text();
+    return JSON.parse(text);
+  }
+}
+
+const appDivElement = document.getElementById('app');
+
+new class App {
+  constructor(container) {
+    this.container = container;
+    this.apiClient = new ApiClient();
+    this.cards = [];
+  }
+
+  start() {
+    this.container.innerHTML = `
+      <button class="draw-btn" type="button">Draw cards</button>
+      <div class="cards"></div>
+    `;
+
+    this.cardsContainer = this.container.querySelector('.cards');
+    const drawBtn = this.container.querySelector('.draw-btn');
+
+    drawBtn.addEventListener('click', () => this.drawHand());
+  }
+
+  async loadCards() {
+    const cardsData = await this.apiClient.getCards();
+    this.cards = cardsData.map((cardData) => new Card(cardData));
+    return this.cards;
+  }
+
+  renderCards(cardsArray) {
+    this.cardsContainer.innerHTML = cardsArray
+      .map((card) => card.toHTML())
+      .join('');
+  }
+
+  async drawHand() {
+    if (this.cards.length === 0) {
+      await this.loadCards();
+    }
+
+    // _.sampleSize з підключеного lodash бере 4 унікальні випадкові картки
+    const randomHand = _.sampleSize(this.cards, 4);
+    this.renderCards(randomHand);
+  }
+}(appDivElement).start();
+  </script>
+</body>
+
+</html>
